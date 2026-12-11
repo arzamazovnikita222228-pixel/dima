@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel</title>
+    <style>
+        body {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+.field-container{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background-color: rgb(20,20,20);
+
+
+}
+.field{
+    width: 60vw;
+    height: 30vh;
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    gap: 1px;
+}
+.color-cell, .color-cell-ereaser{
+    width: 10px;
+    height: 10px;
+    margin-bottom: 5px;
+}
+.red{
+    background-color: rgb(255, 102, 46);
+}
+.green{
+    background-color: rgb(26, 218, 84);
+}
+.blue{
+    background-color: rgb(83, 15, 255);
+}
+.yellow{
+    background-color: rgb(255, 236, 26);
+}
+.skyblue{
+    background-color: rgb(142, 229, 255);
+}
+.eraser img{
+    width: 10px;
+    height: 10px;
+    background-color: white;
+}
+.fill-tool img{
+    width: 10px;
+    height: 10px;
+}
+
+
+.cell{
+    background-color: rgb(62,62,62);
+    width: 10px;
+    height: 10px;
+}
+
+
+
+
+
+
+
+
+
+    </style>
+   
+</head>
+<body>
+    <div class="field-container">
+        <div class="color-palette">
+            <div class="color-cell red selected"></div>
+            <div class="color-cell green"></div>
+            <div class="color-cell blue"></div>
+            <div class="color-cell yellow"></div>
+            <div class="color-cell skyblue"></div>
+            <div class="color-cell-ereaser eraser">
+                <img src = "https://cdn-icons-png.flaticon.com/512/1827/1827954.png" alt ="">
+            </div>
+            <div class="tool-cell fill-tool">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIl0IACjtmOJB5O4yR0Zfc1XJOrAFIVmMDwgoBFEC3BOIBg0A4epVF5M7O&s=10">
+            </div>
+        </div>
+        <div class="field"></div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+       function get_result_from_cookie(){
+    let cookies = document.cookie.split('; ')
+    for (let i=0; i<cookies.length; i+=1){
+        let cookie = cookies[i].split('=')
+ 
+        if (cookie[0] =='pixel-result'){
+            return cookie[1]
+        }
+    }
+    return '0' * 450
+}
+var COLORS = [
+    "rgb(62,62,62)",
+    "rgb(255, 102, 46)",
+    "rgb(26, 218, 84)",
+    "rgb(83, 15, 255)",
+    "rgb(255, 236, 26)",
+    "rgb(142, 229, 255)",
+]    
+let field = document.querySelector('.field')
+
+
+let temp_result = get_result_from_cookie()
+if (temp_result!='0'*450){
+    for (let i=0; i<450;i+=1){
+        let cell = document.createElement('div')
+        cell.classList.add('cell')
+        cell.setAttribute('id', `${i}`)
+        cell.style.backgroundColor = COLORS[parseInt(temp_result[i])]
+        field.appendChild(cell)
+    }
+}else{
+for (let i = 0; i <450; i+=1){
+    let cell = document.createElement('div')
+    cell.classList.add('cell')
+    field.appendChild(cell)
+}
+}
+
+
+
+
+
+
+
+
+
+
+var IS_CLICKED = false;
+
+
+document.addEventListener('mousedown', function(){
+    IS_CLICKED = true;
+})
+
+
+document.addEventListener('mouseup',function(){
+    IS_CLICKED = false;
+})
+
+
+
+
+var CURRENT_COLOR = "rgb(255,102,46)"
+var DEFAULT_COLOR = "rgb(62,62,62)"
+
+
+var COLOR_MAP = {
+    "red" : "rgb(255, 102, 46)",
+    "green" : "rgb(26, 218, 84)",
+    "blue": "rgb(83, 15, 255)",
+    "yellow": "rgb(255, 236, 26)",
+    "skyblue": "rgb(142, 229, 255)"
+}
+
+
+
+
+
+
+let cells = document.querySelectorAll('.cell')
+for (let i = 0; i< cells.length; i++){
+    let cell = cells[i];
+    cell.addEventListener('click', function(){
+        cell.style.backgroundColor = CURRENT_COLOR;
+    })
+    cell.addEventListener('mouseover',  function(){
+        if (IS_CLICKED) {
+            cell.style.backgroundColor = CURRENT_COLOR;
+        }
+    })
+    cell.addEventListener('mousedown', function(){
+        cell.style.backgroundColor = CURRENT_COLOR;
+    })
+}
+
+
+
+
+
+
+
+
+let color_cells = document.querySelectorAll('.color-cell')
+for (let i=0; i<color_cells.length; i+=1){
+    color_cells[i].addEventListener('click', function(){
+        CURRENT_COLOR = COLORS[i+1]
+        document.querySelector('.selected').classList.remove('selected')
+        this.classList.add('selected')
+    })
+   
+}
+
+
+setInterval(function(){
+    let result = '';
+    let temp_cells = document.querySelectorAll('.cell');
+    for (let i=0; i<temp_cells.length; i+=1){
+        let cell = temp_cells[i];
+        let color = cell.style.backgroundColor;
+        let colorIndex='0';
+        for (let j=0; j<COLORS.length; j+=1){
+            if (color === COLORS[j]){
+                colorIndex = j.toString();
+                break;
+            }
+        }
+        result+=colorIndex;
+       
+    }
+ 
+    document.cookie = `pixel-result=${result};max-age=1000000`;
+
+
+}, 1000);
+
+
+let eraser = document.querySelector('.color-cell-ereaser')
+eraser.addEventListener('click', function(){
+    document.querySelector('.selected').classList.remove('selected')
+    eraser.classList.add('selected')
+    CURRENT_COLOR = COLORS[0]
+
+
+})
+
+
+
+
+
+    </script>
+</body>
+</html>
+
